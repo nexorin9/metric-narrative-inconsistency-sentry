@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  metric-sentry-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: metric-narrative-sentry
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./report_output:/app/report_output
+      - ./logs:/app/logs
+    environment:
+      - LOG_LEVEL=INFO
+      - DATA_DIR=/app/data
+      - REPORT_OUTPUT_DIR=/app/report_output
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Metric CLI tool (for batch processing)
+  metric-sentry-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: metric-narrative-sentry-cli
+    volumes:
+      - ./data:/app/data
+      - ./report_output:/app/report_output
+      - ./logs:/app/logs
+    environment:
+      - DATA_DIR=/app/data
+      - REPORT_OUTPUT_DIR=/app/report_output
+    entrypoint: ["python", "-m", "src.cli"]
+    profiles:
+      - cli

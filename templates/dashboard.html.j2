@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ labels.title }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --green-bg: #f0fdf4;
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+            --yellow: #ca8a04;
+            --yellow-bg: #fefce8;
+            --orange: #ea580c;
+            --orange-bg: #fff7ed;
+            --purple: #7c3aed;
+            --purple-bg: #f5f3ff;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 24px 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header h1::before {
+            content: "📊";
+        }
+
+        .header-meta {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Hospital Tabs */
+        .hospital-tabs {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .hospital-tabs-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding: 12px 0;
+        }
+
+        .hospital-tab {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hospital-tab:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .hospital-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .hospital-tab .badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .hospital-tab.active .badge {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 32px;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .summary-card .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .summary-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .summary-card .value.danger { color: var(--red); }
+        .summary-card .value.warning { color: var(--orange); }
+        .summary-card .value.success { color: var(--green); }
+
+        /* Comparison Section */
+        .comparison-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .comparison-controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .comparison-select-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comparison-select-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .comparison-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background: white;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .comparison-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .comparison-threshold {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comparison-threshold label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .comparison-threshold input {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            width: 80px;
+        }
+
+        .comparison-btn {
+            padding: 8px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .comparison-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .comparison-results {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+
+        .comparison-results.active {
+            display: block;
+        }
+
+        .comparison-summary {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .comparison-summary-item {
+            font-size: 0.875rem;
+        }
+
+        .comparison-summary-item .label {
+            color: var(--text-muted);
+        }
+
+        .comparison-summary-item .value {
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .comparison-summary-item .value.danger {
+            color: var(--red);
+        }
+
+        .comparison-summary-item .value.success {
+            color: var(--green);
+        }
+
+        .comparison-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 20px;
+        }
+
+        .comparison-chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .comparison-chart-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .diff-highlight-row {
+            background: var(--red-bg) !important;
+        }
+
+        .diff-highlight-row td {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* EWMA Charts */
+        .charts-section {
+            margin-bottom: 36px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .chart-card[data-hospital] {
+            display: none;
+        }
+
+        .chart-card[data-hospital].active {
+            display: block;
+        }
+
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .chart-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .chart-card-badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .badge-ok {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .badge-warn {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+        }
+
+        .badge-danger {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 220px;
+        }
+
+        .chart-stats {
+            display: flex;
+            gap: 16px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .chart-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Contradiction Table */
+        .table-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .search-input {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            width: 220px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        thead {
+            background: #f1f5f9;
+            position: sticky;
+            top: 0;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        th:hover {
+            color: var(--primary);
+        }
+
+        th .sort-icon {
+            margin-left: 4px;
+            opacity: 0.4;
+        }
+
+        th.sorted .sort-icon {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .severity-5 {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .severity-4 {
+            background: var(--orange-bg);
+            color: var(--orange);
+        }
+
+        .severity-3 {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+        }
+
+        .severity-2 {
+            background: var(--purple-bg);
+            color: var(--purple);
+        }
+
+        .severity-1 {
+            background: #f0f9ff;
+            color: #0369a1;
+        }
+
+        .rule-type {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .metric-name-cell {
+            font-weight: 600;
+        }
+
+        .value-cell {
+            font-family: "SF Mono", "Monaco", "Inconsolata", monospace;
+            font-size: 0.8rem;
+        }
+
+        .narrative-cell {
+            max-width: 320px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .evidence-cell {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: "SF Mono", "Monaco", "Inconsolata", monospace;
+        }
+
+        .table-footer {
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .no-data-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        /* Print Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 15mm 12mm 15mm 12mm;
+            }
+
+            body {
+                font-size: 10pt;
+                line-height: 1.4;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .header {
+                background: var(--primary) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 12px 16px !important;
+                print-color-adjust: exact;
+            }
+
+            .header h1 { font-size: 1.1rem; }
+            .header-meta { font-size: 0.7rem; }
+
+            .hospital-tabs { display: none !important; }
+
+            .container { padding: 12px 0; max-width: 100%; }
+
+            .summary-cards {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+                margin-bottom: 16px;
+            }
+
+            .summary-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+                padding: 12px;
+                margin: 0;
+            }
+
+            .summary-card .value { font-size: 1.4rem; }
+            .summary-card .label { font-size: 0.65rem; }
+
+            .section-title { font-size: 0.95rem; margin-bottom: 10px; }
+
+            .charts-section { margin-bottom: 20px; }
+
+            .charts-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .chart-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+                padding: 12px;
+            }
+
+            .chart-wrapper {
+                height: 160px;
+            }
+
+            .chart-card-header { margin-bottom: 8px; }
+            .chart-card-title { font-size: 0.85rem; }
+            .chart-card-badge { font-size: 0.65rem; padding: 2px 6px; }
+            .chart-stats { font-size: 0.65rem; margin-top: 6px; }
+
+            .table-section {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: auto;
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+
+            .table-toolbar { display: none !important; }
+
+            .table-wrapper { overflow-x: visible; }
+
+            table {
+                font-size: 0.7rem;
+                page-break-inside: auto;
+            }
+
+            thead {
+                background: #eee !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                position: relative;
+            }
+
+            th {
+                background: #eee !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 6px 8px;
+                font-size: 0.65rem;
+            }
+
+            td {
+                padding: 6px 8px;
+                vertical-align: top;
+            }
+
+            tr { page-break-inside: auto; }
+            tr:hover td { background: transparent; }
+
+            .severity-badge { font-size: 0.6rem; padding: 2px 6px; min-width: 50px; }
+
+            .narrative-cell { max-width: 200px; font-size: 0.65rem; }
+            .evidence-cell { font-size: 0.6rem; }
+            .value-cell { font-size: 0.65rem; }
+            .rule-type { font-size: 0.6rem; }
+
+            .table-footer { font-size: 0.7rem; }
+
+            .filter-btn, .search-input, .no-print, .print-button { display: none !important; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .header { padding: 16px; }
+            .hospital-tabs { padding: 0 16px; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .summary-cards { grid-template-columns: repeat(2, 1fr); }
+            .table-toolbar { flex-direction: column; align-items: stretch; }
+            .search-input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>{{ labels.title }}</h1>
+            <div class="header-meta">
+                <div>{{ labels.generated_at }}: {{ generated_at }}</div>
+                <div style="font-size:0.75rem;opacity:0.8;margin-top:2px;">{{ labels.ewma_lambda }}={{ lambda }} | {{ labels.baseline_seasons }}={{ baseline_seasons }}</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hospital Tabs -->
+    <div class="hospital-tabs" id="hospitalTabs">
+        <div class="hospital-tabs-inner">
+            {% for hospital in hospitals %}
+            <button class="hospital-tab {% if loop.first %}active{% endif %}" data-hospital-id="{{ hospital.hospital_id }}">
+                {{ hospital.hospital_name }}
+                <span class="badge" id="badge-{{ hospital.hospital_id }}">0</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="label">{{ labels.monitoring_metrics }}</div>
+                <div class="value" id="total-metrics">{{ summary.total_metrics }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">{{ labels.contradictions_detected }}</div>
+                <div class="value {% if summary.total_contradictions > 10 %}danger{% elif summary.total_contradictions > 5 %}warning{% else %}success{% endif %}" id="total-contradictions">
+                    {{ summary.total_contradictions }}
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="label">{{ labels.metrics_with_contradictions }}</div>
+                <div class="value {% if summary.metrics_with_contr > 3 %}danger{% elif summary.metrics_with_contr > 1 %}warning{% else %}success{% endif %}" id="metrics-with-contr">
+                    {{ summary.metrics_with_contr }}
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="label">{{ labels.contradiction_rate }}</div>
+                <div class="value" id="contradiction-rate">
+                    {% set rate = (summary.total_contradictions / summary.total_metrics * 100) | round | int %}
+                    {{ [rate, 100] | min }}%
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical Trend Comparison -->
+        <section class="comparison-section no-print">
+            <h2 class="section-title">🔍 {{ labels.historical_comparison | default('历史趋势对比') }}</h2>
+            <div class="comparison-controls">
+                <div class="comparison-select-group">
+                    <label>{{ labels.baseline_quarter | default('基线季度') }}:</label>
+                    <select id="baselineQuarter" class="comparison-select">
+                        <option value="">--</option>
+                    </select>
+                </div>
+                <div class="comparison-select-group">
+                    <label>{{ labels.compare_quarter | default('对比季度') }}:</label>
+                    <select id="compareQuarter" class="comparison-select">
+                        <option value="">--</option>
+                    </select>
+                </div>
+                <div class="comparison-threshold">
+                    <label>{{ labels.diff_threshold | default('差异阈值') }} (%):</label>
+                    <input type="number" id="diffThreshold" value="5" min="0" max="100" step="0.5">
+                </div>
+                <button id="compareBtn" class="comparison-btn">{{ labels.compare_btn | default('开始对比') }}</button>
+            </div>
+            <div id="comparisonResults" class="comparison-results">
+                <div class="comparison-summary" id="comparisonSummary">
+                </div>
+                <div class="comparison-charts-grid" id="comparisonChartsGrid">
+                </div>
+            </div>
+        </section>
+
+        <!-- EWMA Control Charts -->
+        <section class="charts-section">
+            <h2 class="section-title">📈 {{ labels.ewma_control_chart }}</h2>
+            <div class="charts-grid">
+                {% for metric in metrics %}
+                <div class="chart-card" data-hospital="{{ metric.hospital_id }}" data-metric-id="{{ metric.metric_id }}">
+                    <div class="chart-card-header">
+                        <span class="chart-card-title">{{ metric.metric_name }}</span>
+                        {% set metric_contr_count = (contradictions_by_metric[metric.metric_id] | default([]) | selectattr('hospital_id', 'equalto', metric.hospital_id) | list | length) %}
+                        {% if metric_contr_count > 0 %}
+                        <span class="chart-card-badge badge-danger">⚠ {{ metric_contr_count }}条异常</span>
+                        {% else %}
+                        <span class="chart-card-badge badge-ok">✓ 正常</span>
+                        {% endif %}
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-{{ metric.hospital_id }}-{{ metric.metric_id }}"></canvas>
+                    </div>
+                    <div class="chart-stats">
+                        <span><span class="stat-dot" style="background:#2563eb;"></span>{{ labels.current_value_label }}</span>
+                        <span><span class="stat-dot" style="background:#7c3aed;"></span>{{ labels.ewma_label }}</span>
+                        <span><span class="stat-dot" style="background:#dc2626;"></span>{{ labels.ucl_label }}</span>
+                        <span><span class="stat-dot" style="background:#16a34a;"></span>{{ labels.cl_label }}</span>
+                        <span><span class="stat-dot" style="background:#dc2626;"></span>{{ labels.lcl_label }}</span>
+                        <span style="margin-left:auto;">{{ labels.target }}: {{ "%.4f"|format(metric.target) }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Contradiction Table -->
+        <section class="table-section">
+            <h2 class="section-title">⚠️ {{ labels.contradiction_details }}</h2>
+            <div class="table-toolbar no-print">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">{{ labels.filter_all }} <span id="count-all">(0)</span></button>
+                    <button class="filter-btn" data-filter="5">{{ labels.rule }}5 <span id="count-5">(0)</span></button>
+                    <button class="filter-btn" data-filter="4">{{ labels.rule }}4 <span id="count-4">(0)</span></button>
+                    <button class="filter-btn" data-filter="3">{{ labels.rule }}3 <span id="count-3">(0)</span></button>
+                    <button class="filter-btn" data-filter="2">{{ labels.rule }}2 <span id="count-2">(0)</span></button>
+                    <button class="filter-btn" data-filter="1">{{ labels.rule }}1 <span id="count-1">(0)</span></button>
+                </div>
+                <input type="text" class="search-input" id="searchInput" placeholder="{{ labels.search_placeholder }}">
+            </div>
+            <div class="table-wrapper">
+                <table id="contrTable">
+                    <thead>
+                        <tr>
+                            <th data-col="metric_name" class="sorted">{{ labels.metric_name }} <span class="sort-icon">▲</span></th>
+                            <th data-col="season">{{ labels.quarter }} <span class="sort-icon">▲</span></th>
+                            <th data-col="current_value">{{ labels.current_value }} <span class="sort-icon">▲</span></th>
+                            <th data-col="rule">{{ labels.contradiction_type }} <span class="sort-icon">▲</span></th>
+                            <th>{{ labels.severity }}</th>
+                            <th>{{ labels.narrative_content }} <span class="sort-icon">▲</span></th>
+                            <th>{{ labels.numeric_evidence }}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contrTableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-footer">
+                {{ labels.total_records }} <span id="visibleCount">0</span> {{ labels.anomaly_count }}
+            </div>
+        </section>
+
+        <div style="text-align:center;margin-top:24px;" class="no-print">
+            <button onclick="window.print()" class="no-print" style="padding:10px 28px;background:var(--primary);color:white;border:none;border-radius:6px;cursor:pointer;font-size:0.9rem;">🖨 {{ labels.print_export_pdf }}</button>
+        </div>
+    </main>
+
+    <script>
+        // Pass Jinja2 data to JavaScript
+        const dashboardData = {{ {
+            'metrics': metrics,
+            'hospitals': hospitals,
+            'contr_count_by_hospital': contr_count_by_hospital,
+            'lambda': lambda,
+            'baseline_seasons': baseline_seasons,
+            'labels': labels,
+            'lang': lang
+        } | tojson }};
+
+        // Use the flat all_contradictions list from prepare_dashboard_data
+        const allContradictions = {{ all_contradictions | tojson }}.map(c => ({
+            metricId: c.metric_id,
+            metricName: c.metric_name,
+            hospitalId: c.hospital_id || 'default',
+            hospitalName: c.hospital_name || dashboardData.labels.no_data || '默认医院',
+            season: c.season,
+            value: c.current_value,
+            rule: c.rule,
+            description: c.description,
+            narrative: c.narrative_excerpt,
+            evidence: c.evidence || {},
+            severity: c.severity_score || 2
+        }));
+
+        // Current selected hospital
+        let currentHospitalId = dashboardData.hospitals.length > 0 ? dashboardData.hospitals[0].hospital_id : 'default';
+
+        // Severity badge class (based on severity_score: 5=most severe, 1=least severe)
+        function severityClass(severity) {
+            const map = {5:'severity-5', 4:'severity-4', 3:'severity-3', 2:'severity-2', 1:'severity-1'};
+            return map[severity] || 'severity-2';
+        }
+
+        function severityLabel(severity) {
+            const isZh = dashboardData.lang === 'zh';
+            const map = isZh
+                ? {5:'严重', 4:'较高', 3:'中等', 2:'一般', 1:'轻微'}
+                : {5:'Severe', 4:'High', 3:'Moderate', 2:'General', 1:'Mild'};
+            return map[severity] || (isZh ? '一般' : 'General');
+        }
+
+        function formatEvidence(contr) {
+            const evidence = contr.evidence || {};
+            const isZh = dashboardData.lang === 'zh';
+            switch(contr.rule) {
+                case 1: return `${isZh ? '历史均值' : 'History Avg'}: ${(evidence.history_avg || 0).toFixed(4)}`;
+                case 2: return `${evidence.narrative_says || '?'}(${evidence.actual_change_pct || 0}%), ${isZh ? '实际' : 'Actual'}${evidence.actual_direction || '?'}`;
+                case 3: return `${isZh ? '变化' : 'Change'}: ${evidence.actual_change_pct || 0}%, ${isZh ? '阈值' : 'Threshold'}: ${evidence.threshold_pct || 5}%`;
+                case 4: return `CV: ${(evidence.cv || 0).toFixed(4)}, ${isZh ? '阈值' : 'Threshold'}: ${evidence.threshold || 0.1}`;
+                case 5: return `${isZh ? '基线内' : 'Within Bounds'}: ${evidence.within_bounds}, ${isZh ? '触发' : 'Triggered'}: ${evidence.alert_triggered}`;
+                default: return JSON.stringify(evidence);
+            }
+        }
+
+        // Render table (filtered by hospital)
+        let currentFilter = 'all';
+        let sortCol = 'metric_name';
+        let sortAsc = true;
+        let searchTerm = '';
+        let charts = {};  // Store chart instances
+
+        function renderTable() {
+            let filtered = allContradictions.filter(c => c.hospitalId === currentHospitalId);
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(c => c.rule === parseInt(currentFilter));
+            }
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filtered = filtered.filter(c =>
+                    c.metricName.toLowerCase().includes(term) ||
+                    c.narrative.toLowerCase().includes(term)
+                );
+            }
+
+            // Sort
+            filtered = filtered.sort((a, b) => {
+                let av = a[sortCol], bv = b[sortCol];
+                if (typeof av === 'string') av = av.toLowerCase(), bv = bv.toLowerCase();
+                if (av < bv) return sortAsc ? -1 : 1;
+                if (av > bv) return sortAsc ? 1 : -1;
+                return 0;
+            });
+
+            const tbody = document.getElementById('contrTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('visibleCount').textContent = filtered.length;
+
+            filtered.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="metric-name-cell">${c.metricName}</td>
+                    <td class="value-cell">${c.season}</td>
+                    <td class="value-cell">${c.value.toFixed(4)}</td>
+                    <td class="rule-type">${c.description}</td>
+                    <td><span class="severity-badge ${severityClass(c.severity)}">${severityLabel(c.severity)}</span></td>
+                    <td class="narrative-cell">${c.narrative}</td>
+                    <td class="evidence-cell">${formatEvidence(c)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Update summary cards for current hospital
+        function updateSummary() {
+            const hospitalContradictions = allContradictions.filter(c => c.hospitalId === currentHospitalId);
+            const hospitalMetrics = dashboardData.metrics.filter(m => m.hospital_id === currentHospitalId);
+            const hospitalContrMetricIds = new Set(hospitalContradictions.map(c => c.metricId));
+
+            document.getElementById('total-metrics').textContent = hospitalMetrics.length;
+            document.getElementById('total-contradictions').textContent = hospitalContradictions.length;
+            document.getElementById('metrics-with-contr').textContent = hospitalContrMetricIds.size;
+
+            const rate = hospitalMetrics.length > 0 ? Math.min(Math.round(hospitalContradictions.length / hospitalMetrics.length * 100), 100) : 0;
+            document.getElementById('contradiction-rate').textContent = rate + '%';
+        }
+
+        // Update filter counts
+        function updateFilterCounts() {
+            const hospitalContradictions = allContradictions.filter(c => c.hospitalId === currentHospitalId);
+            document.getElementById('count-all').textContent = `(${hospitalContradictions.length})`;
+            [5,4,3,2,1].forEach(r => {
+                const el = document.getElementById(`count-${r}`);
+                if (el) el.textContent = `(${hospitalContradictions.filter(c => c.rule === r).length})`;
+            });
+        }
+
+        // Draw EWMA Charts for current hospital
+        function drawCharts() {
+            // Destroy existing charts
+            Object.values(charts).forEach(chart => chart.destroy());
+            charts = {};
+
+            dashboardData.metrics.forEach(metric => {
+                const ctx = document.getElementById(`chart-${metric.hospital_id}-${metric.metric_id}`);
+                if (!ctx) return;
+
+                // Show/hide based on hospital
+                const card = ctx.closest('.chart-card');
+                if (card) {
+                    card.style.display = metric.hospital_id === currentHospitalId ? 'block' : 'none';
+                }
+
+                const cv = metric.current_values;
+                if (!cv || cv.length === 0) return;
+                if (metric.hospital_id !== currentHospitalId) return;
+
+                const labels = cv.map(v => v.season);
+                const values = cv.map(v => v.value);
+                const ewmaValues = cv.map(v => v.ewma_value);
+                const uclLine = cv.map(v => v.ucl);
+                const lclLine = cv.map(v => v.lcl);
+                const clLine = cv.map(v => v.cl);
+
+                charts[`${metric.hospital_id}-${metric.metric_id}`] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: '当前值',
+                                data: values,
+                                borderColor: '#2563eb',
+                                backgroundColor: 'rgba(37,99,235,0.1)',
+                                borderWidth: 2,
+                                pointRadius: 5,
+                                pointBackgroundColor: values.map((v, i) =>
+                                    cv[i].is_within_bounds ? '#16a34a' : '#dc2626'
+                                ),
+                                tension: 0.3,
+                                fill: false,
+                            },
+                            {
+                                label: 'EWMA',
+                                data: ewmaValues,
+                                borderColor: '#7c3aed',
+                                borderWidth: 2,
+                                borderDash: [5, 3],
+                                pointRadius: 3,
+                                pointBackgroundColor: '#7c3aed',
+                                tension: 0.3,
+                                fill: false,
+                            },
+                            {
+                                label: 'UCL',
+                                data: uclLine,
+                                borderColor: '#dc2626',
+                                borderWidth: 1.5,
+                                borderDash: [4, 3],
+                                pointRadius: 0,
+                                fill: false,
+                            },
+                            {
+                                label: 'CL',
+                                data: clLine,
+                                borderColor: '#16a34a',
+                                borderWidth: 1.5,
+                                borderDash: [4, 3],
+                                pointRadius: 0,
+                                fill: false,
+                            },
+                            {
+                                label: 'LCL',
+                                data: lclLine,
+                                borderColor: '#dc2626',
+                                borderWidth: 1.5,
+                                borderDash: [4, 3],
+                                pointRadius: 0,
+                                fill: false,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                backgroundColor: 'rgba(30,41,59,0.9)',
+                                titleFont: { size: 12 },
+                                bodyFont: { size: 11 },
+                                padding: 10,
+                                callbacks: {
+                                    label: ctx => `${ctx.dataset.label}: ${typeof ctx.raw === 'number' ? ctx.raw.toFixed(4) : ctx.raw}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: '#e2e8f0' },
+                                ticks: { font: { size: 11 } }
+                            },
+                            y: {
+                                grid: { color: '#e2e8f0' },
+                                ticks: { font: { size: 11 }, callback: v => v.toFixed(3) }
+                            }
+                        },
+                        interaction: {
+                            mode: 'nearest',
+                            axis: 'x',
+                            intersect: false
+                        }
+                    }
+                });
+            });
+        }
+
+        // Hospital tab switching
+        document.querySelectorAll('.hospital-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.hospital-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentHospitalId = tab.dataset.hospitalId;
+
+                // Update UI
+                renderTable();
+                updateSummary();
+                updateFilterCounts();
+                drawCharts();
+            });
+        });
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderTable();
+            });
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', e => {
+            searchTerm = e.target.value;
+            renderTable();
+        });
+
+        // Sort
+        document.querySelectorAll('th[data-col]').forEach(th => {
+            th.addEventListener('click', () => {
+                const col = th.dataset.col;
+                if (sortCol === col) sortAsc = !sortAsc;
+                else { sortCol = col; sortAsc = true; }
+                document.querySelectorAll('th').forEach(h => h.classList.remove('sorted'));
+                th.classList.add('sorted');
+                th.querySelector('.sort-icon').textContent = sortAsc ? '▲' : '▼';
+                renderTable();
+            });
+        });
+
+        // Initialize
+        // Set hospital tab badge counts
+
+        // Historical Comparison Functionality
+        let comparisonCharts = {};
+        let allSeasons = [];
+
+        // Collect all available seasons from metrics data
+        function initQuarterSelectors() {
+            const seasonSet = new Set();
+            dashboardData.metrics.forEach(m => {
+                m.current_values.forEach(cv => {
+                    seasonSet.add(cv.season);
+                });
+            });
+            allSeasons = Array.from(seasonSet).sort();
+
+            const baselineSelect = document.getElementById('baselineQuarter');
+            const compareSelect = document.getElementById('compareQuarter');
+
+            allSeasons.forEach(season => {
+                baselineSelect.add(new Option(season, season));
+                compareSelect.add(new Option(season, season));
+            });
+
+            // Set default selections (earliest and latest)
+            if (allSeasons.length >= 2) {
+                baselineSelect.value = allSeasons[0];
+                compareSelect.value = allSeasons[allSeasons.length - 1];
+            }
+        }
+
+        // Calculate percentage difference between two values
+        function calcPctDiff(v1, v2) {
+            if (v2 === 0) return 0;
+            return ((v1 - v2) / v2) * 100;
+        }
+
+        // Draw comparison overlay chart for a single metric
+        function drawComparisonChart(metric, baselineSeason, compareSeason, threshold) {
+            const canvasId = `comp-chart-${metric.hospital_id}-${metric.metric_id}`;
+            const existingCanvas = document.getElementById(canvasId);
+            if (existingCanvas) {
+                existingCanvas.remove();
+            }
+
+            const card = document.createElement('div');
+            card.className = 'comparison-chart-card';
+            card.id = `comp-card-${metric.hospital_id}-${metric.metric_id}`;
+
+            const baselineData = metric.current_values.find(cv => cv.season === baselineSeason);
+            const compareData = metric.current_values.find(cv => cv.season === compareSeason);
+
+            if (!baselineData || !compareData) {
+                card.innerHTML = `<div class="comparison-chart-title">${metric.metric_name}</div><div class="no-data">{{ labels.no_data | default('无数据') }}</div>`;
+                return card;
+            }
+
+            const pctDiff = calcPctDiff(compareData.value, baselineData.value);
+            const isSignificant = Math.abs(pctDiff) >= threshold;
+
+            card.innerHTML = `
+                <div class="comparison-chart-title">
+                    ${metric.metric_name}
+                    ${isSignificant ? '<span style="color:var(--red);font-size:0.8rem;">⚠ ' + pctDiff.toFixed(2) + '%</span>' : '<span style="color:var(--green);font-size:0.8rem;">✓ ' + pctDiff.toFixed(2) + '%</span>'}
+                </div>
+                <div class="chart-wrapper" style="height:180px;">
+                    <canvas id="${canvasId}"></canvas>
+                </div>
+                <div class="chart-stats">
+                    <span><span class="stat-dot" style="background:#2563eb;"></span>${baselineSeason}: ${baselineData.value.toFixed(4)}</span>
+                    <span><span class="stat-dot" style="background:#ea580c;"></span>${compareSeason}: ${compareData.value.toFixed(4)}</span>
+                    <span><span class="stat-dot" style="background:#dc2626;"></span>{{ labels.diff | default('差异') }}: ${pctDiff.toFixed(2)}%</span>
+                </div>
+            `;
+
+            // Create overlay chart
+            const ctx = document.getElementById(canvasId);
+            if (ctx) {
+                comparisonCharts[canvasId] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [baselineSeason, compareSeason],
+                        datasets: [
+                            {
+                                label: baselineSeason,
+                                data: [baselineData.value, null],
+                                borderColor: '#2563eb',
+                                backgroundColor: 'rgba(37,99,235,0.1)',
+                                borderWidth: 2,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#2563eb',
+                                tension: 0,
+                                fill: false,
+                            },
+                            {
+                                label: compareSeason,
+                                data: [null, compareData.value],
+                                borderColor: '#ea580c',
+                                backgroundColor: 'rgba(234,88,12,0.1)',
+                                borderWidth: 2,
+                                pointRadius: 6,
+                                pointBackgroundColor: isSignificant ? '#dc2626' : '#16a34a',
+                                tension: 0,
+                                fill: false,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => `${ctx.dataset.label}: ${typeof ctx.raw === 'number' ? ctx.raw.toFixed(4) : ctx.raw}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { color: '#e2e8f0' } },
+                            y: {
+                                grid: { color: '#e2e8f0' },
+                                ticks: { callback: v => v.toFixed(3) }
+                            }
+                        }
+                    }
+                });
+            }
+
+            return card;
+        }
+
+        // Handle comparison button click
+        function handleComparison() {
+            const baselineSeason = document.getElementById('baselineQuarter').value;
+            const compareSeason = document.getElementById('compareQuarter').value;
+            const threshold = parseFloat(document.getElementById('diffThreshold').value) || 5;
+
+            if (!baselineSeason || !compareSeason) {
+                alert(dashboardData.lang === 'zh' ? '请选择两个季度进行对比' : 'Please select two quarters to compare');
+                return;
+            }
+
+            // Destroy existing comparison charts
+            Object.values(comparisonCharts).forEach(chart => chart.destroy());
+            comparisonCharts = {};
+
+            // Clear previous results
+            const resultsDiv = document.getElementById('comparisonResults');
+            const summaryDiv = document.getElementById('comparisonSummary');
+            const chartsGrid = document.getElementById('comparisonChartsGrid');
+            summaryDiv.innerHTML = '';
+            chartsGrid.innerHTML = '';
+
+            // Filter metrics for current hospital
+            const hospitalMetrics = dashboardData.metrics.filter(m => m.hospital_id === currentHospitalId);
+
+            // Calculate summary statistics
+            let significantCount = 0;
+            let totalCount = 0;
+            const significantMetrics = [];
+
+            hospitalMetrics.forEach(metric => {
+                const baselineData = metric.current_values.find(cv => cv.season === baselineSeason);
+                const compareData = metric.current_values.find(cv => cv.season === compareSeason);
+
+                if (baselineData && compareData) {
+                    totalCount++;
+                    const pctDiff = calcPctDiff(compareData.value, baselineData.value);
+                    if (Math.abs(pctDiff) >= threshold) {
+                        significantCount++;
+                        significantMetrics.push({
+                            name: metric.metric_name,
+                            metric_id: metric.metric_id,
+                            pctDiff: pctDiff,
+                            baselineValue: baselineData.value,
+                            compareValue: compareData.value
+                        });
+                    }
+                }
+            });
+
+            // Display summary
+            const isZh = dashboardData.lang === 'zh';
+            summaryDiv.innerHTML = `
+                <div class="comparison-summary-item">
+                    <span class="label">${isZh ? '对比季度' : 'Compared Quarters'}:</span>
+                    <span class="value">${baselineSeason} vs ${compareSeason}</span>
+                </div>
+                <div class="comparison-summary-item">
+                    <span class="label">${isZh ? '监测指标数' : 'Metrics Tracked'}:</span>
+                    <span class="value">${totalCount}</span>
+                </div>
+                <div class="comparison-summary-item">
+                    <span class="label">${isZh ? '显著差异指标数' : 'Significant Difference'}:</span>
+                    <span class="value ${significantCount > 0 ? 'danger' : 'success'}">${significantCount}</span>
+                </div>
+                <div class="comparison-summary-item">
+                    <span class="label">${isZh ? '差异阈值' : 'Threshold'}:</span>
+                    <span class="value">≥${threshold}%</span>
+                </div>
+            `;
+
+            // Draw comparison charts for each metric
+            hospitalMetrics.forEach(metric => {
+                const card = drawComparisonChart(metric, baselineSeason, compareSeason, threshold);
+                chartsGrid.appendChild(card);
+            });
+
+            resultsDiv.classList.add('active');
+        }
+
+        // Attach event listener to compare button
+        document.getElementById('compareBtn').addEventListener('click', handleComparison);
+
+        // Initialize quarter selectors
+        initQuarterSelectors();
+        const contrCountByHospital = dashboardData.contr_count_by_hospital || {};
+        dashboardData.hospitals.forEach(h => {
+            const badge = document.getElementById(`badge-${h.hospital_id}`);
+            if (badge) {
+                badge.textContent = contrCountByHospital[h.hospital_id] || 0;
+            }
+        });
+
+        renderTable();
+        updateSummary();
+        updateFilterCounts();
+        drawCharts();
+    </script>
+</body>
+</html>

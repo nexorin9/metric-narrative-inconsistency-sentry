@@ -1,0 +1,58 @@
+# 医院敏感指标配置示例
+# 每个指标定义医院的监控维度和基线参数
+# 复制此文件到 data/metrics_config.yaml 并根据实际情况修改
+
+metrics:
+  # 院内感染率监控
+  - id: infection_rate
+    name: 院内感染率
+    unit: "%"
+    normal_range: [0.5, 2.0]    # 正常波动范围
+    target: 1.0                  # 目标值
+    fluctuation_coeff: 0.3       # 波动系数（高斯随机游走用）
+    description: "医院感染发生率，反映院内感染控制水平"
+
+  # 危急值通报率
+  - id: critical_value_report_rate
+    name: 危急值通报率
+    unit: "%"
+    normal_range: [95.0, 100.0]
+    target: 98.0
+    fluctuation_coeff: 0.05
+    description: "危急值在规定时间内（15分钟）通报比例"
+
+  # 处方合格率
+  - id: prescription_quality_rate
+    name: 处方合格率
+    unit: "%"
+    normal_range: [90.0, 100.0]
+    target: 95.0
+    fluctuation_coeff: 0.05
+    description: "处方合格率，反映合理用药水平"
+
+  # 非计划再手术率
+  - id: unplanned_reoperation_rate
+    name: 非计划再手术率
+    unit: "%"
+    normal_range: [0.5, 2.5]
+    target: 1.2
+    fluctuation_coeff: 0.4
+    description: "非计划再次手术比例，反映手术质量"
+
+  # VTE 预防率
+  - id: vte_prevention_rate
+    name: VTE预防率
+    unit: "%"
+    normal_range: [70.0, 95.0]
+    target: 85.0
+    fluctuation_coeff: 0.1
+    description: "住院患者VTE风险评估与预防措施实施率"
+
+  # 院内压疮发生率
+  - id: pressure_ulcer_rate
+    name: 院内压疮发生率
+    unit: "%"
+    normal_range: [0.1, 1.0]
+    target: 0.3
+    fluctuation_coeff: 0.5
+    description: "院内新发压疮比例，反映护理质量"

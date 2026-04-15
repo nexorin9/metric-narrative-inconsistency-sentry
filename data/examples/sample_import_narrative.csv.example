@@ -1,0 +1,18 @@
+# CSV 导入示例 - 叙述数据
+# 支持的列名（自动匹配，不区分大小写）：
+#   指标ID/metric_id: 指标唯一标识
+#   指标名称/metric_name: 指标显示名称
+#   季度/season: 季度格式 YYYYQN (如 2024Q1)
+#   叙述/narrative: 叙述文本内容
+#   医院ID/hospital_id: 医院标识（可选，默认使用 --import-hospital-id 参数值）
+#   医院名称/hospital_name: 医院名称（可选）
+
+指标ID,指标名称,季度,叙述
+infection_rate,院内感染率,2024Q1,本季度院内感染率为1.0%，整体平稳，在正常波动范围内。
+infection_rate,院内感染率,2024Q2,本季度院内感染率为1.1%，较上季度略有上升，但仍控制在目标范围内。
+infection_rate,院内感染率,2024Q3,本季度院内感染率为0.9%，继续保持良好态势。
+infection_rate,院内感染率,2024Q4,本季度院内感染率为1.2%，与上季度基本持平，保持稳定态势。
+critical_value_report_rate,危急值通报率,2024Q1,本季度危急值通报率为98.5%，继续保持高水平。
+critical_value_report_rate,危急值通报率,2024Q2,本季度危急值通报率为97.8%，略有波动但仍达标。
+critical_value_report_rate,危急值通报率,2024Q3,本季度危急值通报率为99.1%，表现优异。
+critical_value_report_rate,危急值通报率,2024Q4,本季度危急值通报率为98.2%，继续保持稳定。

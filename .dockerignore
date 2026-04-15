@@ -1,0 +1,67 @@
+# Git
+.git
+.gitignore
+
+# Node.js
+node_modules
+dist
+npm-debug.log
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+.eggs
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.venv
+venv
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Logs and temporary files
+logs
+*.log
+tmp
+temp
+*.tmp
+*.temp
+
+# Data files (keep configs, exclude generated data)
+data/*.json
+!data/examples
+!data/metrics_config.yaml
+!data/contradiction_rules.yaml
+
+# Report output
+report_output
+
+# Environment files
+.env
+.env.*
+
+# CI/CD
+.github
+.travis.yml
+.appveyor.yml
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentation
+*.md
+!README.md
+
+# OS
+.DS_Store
+Thumbs.db

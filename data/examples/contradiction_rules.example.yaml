@@ -1,0 +1,72 @@
+# 矛盾检测规则配置
+# 每条规则包含：类型ID、名称、触发词、阈值参数
+
+rules:
+  # 规则1：「0 例」与历史非零趋势矛盾
+  - id: 1
+    name: ZERO_VS_HISTORY
+    description: 「0 例」但历史非零趋势
+    trigger_keywords:
+      - "0例"
+    positive_context_keywords:
+      - "下降"
+      - "减少"
+      - "控制"
+      - "改善"
+      - "显著下降"
+    value_threshold: 0.001  # 实际值大于此值则认为「0例」描述矛盾
+    severity_score: 5  # 最严重
+
+  # 规则2：「显著下降/上升」与数值变化方向矛盾
+  - id: 2
+    name: DIRECTION_MISMATCH
+    description: 「显著下降/上升」与数值变化方向矛盾
+    decrease_keywords:
+      - "下降"
+      - "减少"
+      - "降低"
+      - "回落"
+    increase_keywords:
+      - "上升"
+      - "增加"
+      - "增长"
+      - "升高"
+    change_threshold: 0.01  # 变化率大于此值视为显著变化
+    severity_score: 4
+
+  # 规则3：「与上季度持平」与变化幅度矛盾
+  - id: 3
+    name: STABLE_VS_CHANGE
+    description: 「与上季度持平」与变化幅度矛盾
+    stable_keywords:
+      - "持平"
+      - "稳定"
+      - "基本不变"
+      - "差不多"
+    change_threshold: 0.05  # 变化超过5%视为不平
+    severity_score: 4
+
+  # 规则4：「持续稳定」与标准差异常矛盾
+  - id: 4
+    name: STABLE_VS_VARIANCE
+    description: 「持续稳定」与标准差异常矛盾
+    stable_keywords:
+      - "持续稳定"
+      - "平稳"
+      - "稳定"
+      - "无异常"
+    variance_threshold: 0.1  # 变异系数(CV)大于此值视为异常
+    min_periods: 2  # 最少需要的历史数据条数
+    severity_score: 3
+
+  # 规则5：数值正常但文本提及「异常波动」
+  - id: 5
+    name: NORMAL_VS_ALERT
+    description: 数值正常但文本提及「异常波动」
+    alert_keywords:
+      - "异常波动"
+      - "异常"
+      - "需重点关注"
+      - "警示"
+      - "警告"
+    severity_score: 2  # 最轻微

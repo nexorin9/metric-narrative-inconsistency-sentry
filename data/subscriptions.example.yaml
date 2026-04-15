@@ -1,0 +1,42 @@
+# 告警订阅配置
+# 用户配置关注的指标和严重程度阈值，当检测到矛盾时自动发送邮件告警
+
+subscriptions:
+  # 规则1：严重告警订阅（所有指标，严重程度>=4）
+  - name: "严重告警订阅"
+    # 空列表表示所有指标，或者指定指标ID列表：["infection_rate", "critical_value_rate"]
+    metric_ids: []
+    # 空列表表示所有规则类型，或者指定规则类型列表：[1, 2, 3, 4, 5]
+    # 规则类型：1=0例与历史非零, 2=方向矛盾, 3=幅度矛盾, 4=稳定性矛盾, 5=正常值异常描述
+    rule_types: []
+    # 最低严重程度（1-5），只有>=此值的矛盾才会触发告警
+    min_severity: 4
+    enabled: true
+
+  # 规则2：院内感染专项订阅（只关注感染率指标）
+  - name: "院内感染专项订阅"
+    metric_ids: ["infection_rate"]
+    rule_types: []
+    min_severity: 3
+    enabled: false  # 设置为 false 可暂时禁用此规则
+
+  # 规则3：VTE预防专项订阅（只关注VTE预防率）
+  - name: "VTE预防专项订阅"
+    metric_ids: ["vte_prevention_rate"]
+    rule_types: []
+    min_severity: 3
+    enabled: false
+
+# 邮件服务器配置（可选，如果不配置则不发送邮件）
+email:
+  smtp_host: "smtp.example.com"
+  smtp_port: 587  # 587=TLS, 465=SSL
+  smtp_user: "alert@example.com"
+  smtp_password: "your_password_here"
+  from_email: "alert@example.com"
+  # 收件人列表
+  to_emails:
+    - "admin@example.com"
+    - "quality@example.com"
+  # 发送失败重试次数
+  retry: 3

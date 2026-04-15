@@ -1,0 +1,22 @@
+# CSV 导入示例 - 指标数据
+# 支持的列名（自动匹配，不区分大小写）：
+#   指标ID/metric_id: 指标唯一标识
+#   指标名称/metric_name: 指标显示名称
+#   季度/season: 季度格式 YYYYQN (如 2024Q1)
+#   数值/value: 指标数值
+#   单位/unit: 单位（如 %）
+#   目标值/target: 目标值（可选）
+#   上限/upper_limit: 上限（可选）
+#   下限/lower_limit: 下限（可选）
+#   医院ID/hospital_id: 医院标识（可选，默认使用 --import-hospital-id 参数值）
+#   医院名称/hospital_name: 医院名称（可选）
+
+指标ID,指标名称,季度,数值,单位,目标值,上限,下限
+infection_rate,院内感染率,2024Q1,1.0,%,1.0,2.0,0.5
+infection_rate,院内感染率,2024Q2,1.1,%,1.0,2.0,0.5
+infection_rate,院内感染率,2024Q3,0.9,%,1.0,2.0,0.5
+infection_rate,院内感染率,2024Q4,1.2,%,1.0,2.0,0.5
+critical_value_report_rate,危急值通报率,2024Q1,98.5,%,98.0,100.0,95.0
+critical_value_report_rate,危急值通报率,2024Q2,97.8,%,98.0,100.0,95.0
+critical_value_report_rate,危急值通报率,2024Q3,99.1,%,98.0,100.0,95.0
+critical_value_report_rate,危急值通报率,2024Q4,98.2,%,98.0,100.0,95.0

@@ -1,0 +1,51 @@
+# Environment
+.env
+venv/
+.venv/
+
+# Build and distribution
+node_modules/
+target/
+dist/
+build/
+coverage/
+.npm/
+.yarn/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.eggs/
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Data and output (keep config examples)
+data/*.json
+data/*.csv
+report_output/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+score.json

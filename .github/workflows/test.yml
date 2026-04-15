@@ -1,0 +1,114 @@
+name: CI Test
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+
+jobs:
+  integration-test:
+    name: Integration Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Make integration test script executable
+        run: chmod +x tests/test_integration.sh
+
+      - name: Run integration test
+        run: ./tests/test_integration.sh
+
+      - name: Run unit tests with pytest
+        run: pytest tests/ -v --tb=short --cov=src --cov-report=xml
+
+      - name: Upload coverage to Codecov
+        if: ${{ always() }}
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false
+
+  node-test:
+    name: Node.js CLI Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Run Jest tests
+        run: npm test
+
+      - name: Test CLI analyze command
+        run: node dist/index.js analyze --data=data || true
+
+      - name: Test CLI report command
+        run: node dist/index.js report --data=data --output=report_output || true
+
+  python-test:
+    name: Python CLI Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Generate test data
+        run: |
+          python -m src.data_simulator --seasons 8 --contradiction-rate 0.3 \
+            --output data/metric_data.json \
+            --narrative-output data/narrative_data.json || true
+
+      - name: Test Python CLI analyze
+        run: python -m src.cli analyze --data-dir=data --output-json=/tmp/output.json || true
+
+      - name: Test Python CLI report
+        run: python -m src.cli report --data-dir=data --output-dir=report_output || true

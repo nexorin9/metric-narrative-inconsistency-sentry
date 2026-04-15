@@ -1,0 +1,51 @@
+# 医院敏感指标配置
+# 每个指标定义医院的监控维度和基线参数
+
+metrics:
+  - id: infection_rate
+    name: 院内感染率
+    unit: "%"
+    normal_range: [0.5, 2.0]
+    target: 1.0
+    fluctuation_coeff: 0.3
+    description: "医院感染发生率"
+
+  - id: critical_value_report_rate
+    name: 危急值通报率
+    unit: "%"
+    normal_range: [95.0, 100.0]
+    target: 98.0
+    fluctuation_coeff: 0.05
+    description: "危急值在规定时间内通报比例"
+
+  - id: prescription_quality_rate
+    name: 处方合格率
+    unit: "%"
+    normal_range: [90.0, 100.0]
+    target: 95.0
+    fluctuation_coeff: 0.05
+    description: "处方合格比例"
+
+  - id: unplanned_reoperation_rate
+    name: 非计划再手术率
+    unit: "%"
+    normal_range: [0.5, 2.5]
+    target: 1.2
+    fluctuation_coeff: 0.4
+    description: "非计划再次手术比例"
+
+  - id: vte_prevention_rate
+    name: VTE预防率
+    unit: "%"
+    normal_range: [70.0, 95.0]
+    target: 85.0
+    fluctuation_coeff: 0.1
+    description: "住院患者VTE风险评估与预防措施实施率"
+
+  - id: pressure_ulcer_rate
+    name: 院内压疮发生率
+    unit: "%"
+    normal_range: [0.1, 1.0]
+    target: 0.3
+    fluctuation_coeff: 0.5
+    description: "院内新发压疮比例"
